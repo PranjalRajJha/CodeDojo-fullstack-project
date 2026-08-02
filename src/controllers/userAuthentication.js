@@ -5,15 +5,17 @@ const User = require("../models/user");
 const validate = require("../utils/validate");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const redisClient = require("../config/redis");
 
 const register = async (req,res) => {
     try{
         validate(req.body); //api level validatation (utils/validator.js)
-        const { emailId , password } = req.body;
+        const { firstName , emailId , password } = req.body;
         req.body.password = await bcrypt.hash(password,10);
+        req.body.role = "user";
 
         const user = await User.create(req.body); //it already checks if emailid is available thus no need to call db for verification
-        const token = jwt.sign( {_id:user._id , emailId: emailId} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
+        const token = jwt.sign( {_id:user._id , emailId: emailId , role:"user"} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
         res.cookie("token",token,{maxAge: 60*60*1000});
         res.status(201).send("user registered successfully");
     }catch(err){
@@ -38,7 +40,7 @@ const login = async (req,res) => {
         if(!passMatchCheck){
         throw new Error("Invalid emailId or password");
         }
-        const token = jwt.sign( {_id:user._id , emailId} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
+        const token = jwt.sign( {_id:user._id , emailId, role:user.role} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
         res.cookie("token",token,{maxAge: 60*60*1000});
         res.status(200).send("user logged in successfully");       
     }catch(err){
@@ -48,8 +50,37 @@ const login = async (req,res) => {
 
 const logout = async (req,res) => {
     try{
-
+        // Validate the JWT. If it's valid, add it to the Redis blocklist
+        // until its expiration time. This prevents a logged-out token from
+        // being reused if someone attempts to access protected routes.
+        // clear the cookie afterwards
+        const {token} = req.cookies;
+        const payload = jwt.decode(token);
+        await redisClient.set(`token:${token}` ,"blocklist");
+        await redisClient.expireAt(`token:${token}`,payload.exp);
+        res.cookie("token", "", {expires: new Date(0)});
+        res.send("Logged Out Successfully");
+        
     }catch(err){
-        res.status(400).send("error is:"+err.message);
+        res.status(401).send("error is:"+err.message);
     }
 }
+
+const adminRegister = async (req,res) => {
+    try{
+        validate(req.body); //api level validatation (utils/validator.js)
+        const { firstName , emailId , password } = req.body;
+        req.body.password = await bcrypt.hash(password,10);
+        req.body.role = "admin";
+
+        const user = await User.create(req.body); //it already checks if emailid is available thus no need to call db for verification
+        const token = jwt.sign( {_id:user._id , emailId: emailId , role: "admin"} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
+        res.cookie("token",token,{maxAge: 60*60*1000});
+        res.status(201).send("admin registered successfully");
+
+    }catch(err){
+
+    }
+}
+
+module.exports = { register , login , logout , adminRegister };

@@ -3,16 +3,23 @@ const app = express();
 require("dotenv").config();
 const main = require("./config/db");
 const cookieParser = require("cookie-parser");
+const authRouter = require("./routes/userAuth");
+const redisClient = require("./config/redis");
 
 app.use(express.json());
 app.use(cookieParser());
 
-main()
-.then(async ()=>{
-    app.listen(process.env.PORT, ()=>{
-    console.log("server listening at port no: "+process.env.PORT);
-})
-})
-.catch(err =>{
-    console.log(err);
-})
+app.use("/user", authRouter);
+
+const initializeConnection = async()=>{
+    try{
+        await Promise.all([main(),redisClient.connect()]);
+        console.log("Mongo + Redis connected");
+        app.listen(process.env.PORT, ()=>{
+        console.log("server listening at port no: "+process.env.PORT);
+        })
+    }catch (err) {
+    res.status(401).send("Error: " + err.message);
+    }
+}
+initializeConnection();
