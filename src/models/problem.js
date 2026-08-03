@@ -80,12 +80,7 @@ const problemSchema = new Schema({
         type:Schema.Types.ObjectId,
         ref:'user',
         required:true
-    },
-    constraints: [
-        {
-            type: String
-        }
-    ]
+    }
 },{timestamps: true});
 
 const Problem = mongoose.model("problem",problemSchema);

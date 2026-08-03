@@ -1,4 +1,6 @@
 //used for controllers/userProblem/createProblem
+const axios = require('axios');
+
 
 const getLanguageById = (lang) =>{
     const language = {
@@ -6,13 +8,85 @@ const getLanguageById = (lang) =>{
         java: 91,
         javascript: 102,
         python: 109,
-        c: 103
     }
     return language[lang.toLowerCase()];
 };
 
 const submitBatch = async (submissions) =>{
 
+const options = {
+  method: 'POST',
+  url: 'https://judge0-ce.p.rapidapi.com/submissions/batch',
+  params: {
+    base64_encoded: 'false'
+  },
+  headers: {
+    'x-rapidapi-key': '4fe7a290e5msh96c62fd6f589db9p1863cejsnc8f3082c0332',
+    'x-rapidapi-host': 'judge0-ce.p.rapidapi.com',
+    'Content-Type': 'application/json'
+  },
+  data: {
+    submissions
+  }
+};
+
+async function fetchData() {
+	try {
+		const response = await axios.request(options);
+        return response.data;
+		// console.log(response.data);
+	} catch (error) {
+		console.error(error);
+	}
 }
 
-module.exports = {getLanguageById , submitBatch};
+return await fetchData();
+}
+
+const waiting = (timer) => {
+    return new Promise(resolve => {
+        setTimeout(resolve, timer);
+    });
+};
+
+const submitToken = async (resultToken) =>{
+
+const options = {
+  method: 'GET',
+  url: 'https://judge0-ce.p.rapidapi.com/submissions/batch',
+  params: {
+    tokens: resultToken.join(","),
+    base64_encoded: 'false',
+    fields: '*'
+  },
+  headers: {
+    'x-rapidapi-key': '4fe7a290e5msh96c62fd6f589db9p1863cejsnc8f3082c0332',
+    'x-rapidapi-host': 'judge0-ce.p.rapidapi.com',
+    'Content-Type': 'application/json'
+  }
+};
+
+async function fetchData() {
+	try {
+		const response = await axios.request(options);
+		console.log(response.data);
+        return response.data;
+	} catch (error) {
+		console.error(error);
+	}
+}
+
+//loop runs until the if condition satisfied
+    while(true){
+        const result =  await fetchData();
+
+        //status code 1= in queue 2=code executing after statuscode 3 theres clarity of code accepted or error thrown
+        const isResultObtained = result.submissions.every((res)=>res.status_id>2);
+        if(isResultObtained){
+            return result.submissions;
+        }
+        await waiting(1000);
+    }
+}
+
+module.exports = {getLanguageById , submitBatch, submitToken };
