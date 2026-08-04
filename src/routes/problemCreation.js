@@ -3,17 +3,18 @@
 const express = require("express");
 const problemRouter = express.Router();
 const adminMiddleware = require("../middleware/adminMiddleware");
-const createProblem = require("../controllers/userProblem");
+const userMiddleware = require("../middleware/userMiddleware");
+const { createProblem , updateProblem , deleteProblem , fetchProblemById , fetchAllProblem , solvedProblem } = require("../controllers/userProblem");
 
 //admin only route (used admin middleware to authorize these routes)
-problemRouter.post("/create",adminMiddleware ,createProblem);
-        // problemRouter.patch("/:id",updateProblem);
-        // problemRouter.delete("/:id",deleteProblem);
+problemRouter.post("/create",adminMiddleware,createProblem);
+problemRouter.put("/update/:id",adminMiddleware,updateProblem);
+problemRouter.delete("/delete/:id",adminMiddleware,deleteProblem);
 
-//user accessable
-        // problemRouter.get("/:id",fetchProblemById);
-        // problemRouter.get("/",fetchAllProblem);
-        // problemRouter.get("/user",solvedProblem);
+// user accessable
+problemRouter.get("/problemById/:id",userMiddleware,fetchProblemById);
+problemRouter.get("/problem",userMiddleware,fetchAllProblem);
+problemRouter.get("/solvedProblems",userMiddleware,solvedProblem);
 
 
 

@@ -1,6 +1,7 @@
 //functions used in routes/problemCreation.js are stored here.
 const {getLanguageById,submitBatch,submitToken} = require("../utils/problemUtility");
 const Problem = require("../models/problem");
+const User = require("../models/user");
 
 const createProblem = async (req,res) => {
     
@@ -49,5 +50,112 @@ const createProblem = async (req,res) => {
         res.status(400).send("error: "+err.message);
     }
 }
+const updateProblem = async (req,res) => {
+    const { id } = req.params;
+    const { title ,description ,difficulty , tags, visibleTestCases, hiddenTestCases, starterCode, referenceSolution, problemCreator, constraints } = req.body;
+    try{
+        if(!id){
+            return res.status(400).send("send id");
+        }
+        const dsaProblem = await Problem.findById(id);
+        if(!dsaProblem){
+            return res.status(404).send("Problem doesnot exists");
+        }
+        for({language,completeCode} of referenceSolution){
+            const languageId = getLanguageById(language);
 
-module.exports = createProblem;
+            const submissions = visibleTestCases.map((testcase)=>({
+                source_code:completeCode,
+                language_id:languageId,
+                stdin:testcase.input,
+                expected_output:testcase.output
+            }));
+
+            //by submitBatch,we send our code to judge0 and it sends token for each testcase
+            const submitResult = await submitBatch(submissions);
+            
+            //by submitResult.map we take out each token sepearatly in an array
+            const resultToken = submitResult.map((value)=> value.token);
+
+            //we again hit judge0 with tokens to get status code 
+            const testResult = await submitToken(resultToken);
+
+            for (const test of testResult) {
+                console.log(test);
+
+                if (test.status_id != 3) {
+                    return res.status(400).json(test);
+                }
+            }
+        }
+
+        const newProblem = Problem.findByIdAndUpdate(id, {...req.body} , {runValidators:true , new:true});
+
+        res.status(200).send(newProblem);
+    }catch(err){
+        res.status(400).send("some error occurred: "+err.message);
+    }
+}
+const deleteProblem = async (req,res) => {
+    const { id } = req.params;
+    try{
+        if(!id){
+            return res.status(400).send("send Id");
+        }
+        const dsaProblem = await Problem.findByIdAndDelete(id);
+        if(!dsaProblem){
+            return res.status(404).send("No such problems exist");
+        }
+        res.status(200).send("Problem deleted successfully");
+    }catch(err){
+        res.status(400).send("some error occured: "+err.message);
+    }
+}
+const fetchProblemById = async (req,res) => {
+    try{
+        const { id } = req.params;
+        if(!id){
+            return res.status(400).send("send Id");
+        }
+        const dsaProblem = await Problem.findById(id);
+        if(!dsaProblem){
+            return res.status(404).send("No such problems exist");
+        }
+        res.status(200).send(dsaProblem);
+    }catch(err){
+        res.status(404).send("No such Problem with given id exists");
+    }
+}
+const fetchAllProblem = async (req, res) => {
+    try {
+        //applied pagination
+        const page = Number(req.query.page) || 1;
+        const limit = 5;
+        //Problem.countDocuments() gives no of doc/entries in db
+        const totalProblems = await Problem.countDocuments();
+        //for page 1 skip 0 for page 2 skip 5 for page 3 skip 10 and so on
+        const dsaProblems = await Problem.find({})
+            .skip((page - 1) * limit)
+            .limit(limit);
+        //ceil used to store remaining probs in last page
+        return res.status(200).json({
+            page,
+            limit,
+            totalProblems,
+            totalPages: Math.ceil(totalProblems / limit),
+            problems: dsaProblems
+        });
+
+    } catch (err) {
+        return res.status(400).send("Some error occurred: " + err.message);
+    }
+};
+const solvedProblem = async (req,res) => {
+    try{
+        const user = User.findById();
+    }catch(err){
+        res.status(400).send("some error occurred: "+ err.message);
+    }
+}
+
+module.exports = { createProblem , updateProblem , deleteProblem , fetchProblemById , fetchAllProblem , solvedProblem };
