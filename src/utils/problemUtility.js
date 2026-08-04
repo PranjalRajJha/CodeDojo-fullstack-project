@@ -21,7 +21,7 @@ const options = {
     base64_encoded: 'false'
   },
   headers: {
-    'x-rapidapi-key': '4fe7a290e5msh96c62fd6f589db9p1863cejsnc8f3082c0332',
+    'x-rapidapi-key': process.env.JUDGE0_API_KEY,
     'x-rapidapi-host': 'judge0-ce.p.rapidapi.com',
     'Content-Type': 'application/json'
   },
@@ -60,7 +60,7 @@ const options = {
     fields: '*'
   },
   headers: {
-    'x-rapidapi-key': '4fe7a290e5msh96c62fd6f589db9p1863cejsnc8f3082c0332',
+    'x-rapidapi-key': process.env.JUDGE0_API_KEY,
     'x-rapidapi-host': 'judge0-ce.p.rapidapi.com',
     'Content-Type': 'application/json'
   }

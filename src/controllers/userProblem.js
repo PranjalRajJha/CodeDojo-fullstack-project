@@ -89,7 +89,7 @@ const updateProblem = async (req,res) => {
             }
         }
 
-        const newProblem = Problem.findByIdAndUpdate(id, {...req.body} , {runValidators:true , new:true});
+        const newProblem = await Problem.findByIdAndUpdate(id, {...req.body} , {runValidators:true , new:true});
 
         res.status(200).send(newProblem);
     }catch(err){
@@ -117,7 +117,7 @@ const fetchProblemById = async (req,res) => {
         if(!id){
             return res.status(400).send("send Id");
         }
-        const dsaProblem = await Problem.findById(id);
+        const dsaProblem = await Problem.findById(id).select("_id title description difficulty tags visibleTestCases starterCode");
         if(!dsaProblem){
             return res.status(404).send("No such problems exist");
         }
@@ -134,7 +134,7 @@ const fetchAllProblem = async (req, res) => {
         //Problem.countDocuments() gives no of doc/entries in db
         const totalProblems = await Problem.countDocuments();
         //for page 1 skip 0 for page 2 skip 5 for page 3 skip 10 and so on
-        const dsaProblems = await Problem.find({})
+        const dsaProblems = await Problem.find({}).select("_id title difficulty tags")
             .skip((page - 1) * limit)
             .limit(limit);
         //ceil used to store remaining probs in last page
