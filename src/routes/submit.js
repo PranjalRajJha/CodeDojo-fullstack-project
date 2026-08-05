@@ -8,3 +8,5 @@ const userMiddleware = require("../middleware/userMiddleware");
 const {submittedCode} = require("../controllers/userSubmission");
 
 submitRouter.post("/submit/:id" , userMiddleware , submittedCode);
+
+module.exports = submitRouter;
