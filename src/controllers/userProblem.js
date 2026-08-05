@@ -152,7 +152,13 @@ const fetchAllProblem = async (req, res) => {
 };
 const solvedProblem = async (req,res) => {
     try{
-        const user = User.findById();
+        const userId = req.result._id;
+        const user = await User.findById(userId).populate({
+            path:"problemSolved",
+            select:"_id tags difficulty title"
+        });
+        // const count = req.result.problemSolved.length;
+        res.status(200).send(user.problemSolved);
     }catch(err){
         res.status(400).send("some error occurred: "+ err.message);
     }
