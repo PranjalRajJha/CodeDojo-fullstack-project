@@ -1,13 +1,13 @@
 {
-  "name": "leetcode",
+  "name": "full stack coding platform: leetcode",
   "version": "1.0.0",
-  "description": "",
+  "description": "it is a full stack coding platform to run,submit and execute code integrated with video solution and ai chatbot helper",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
+  "author": "Pranjal Raj Jha",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -20,5 +20,8 @@
     "mongoose": "^9.9.1",
     "redis": "^6.2.0",
     "validator": "^13.15.35"
+  },
+  "devDependencies": {
+    "daisyui": "^5.7.16"
   }
 }
