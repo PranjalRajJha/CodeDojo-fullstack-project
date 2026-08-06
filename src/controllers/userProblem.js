@@ -163,5 +163,18 @@ const solvedProblem = async (req,res) => {
         res.status(400).send("some error occurred: "+ err.message);
     }
 }
+const submissionHistory = async (req,res) => {
+    try{
+        const userId = req.result._id;
+        const problemId = req.params.pId;
+        const ans = await Problem.find({userId,problemId});
+        if(ans.length == 0){
+            res.status(200).send("No Submissions Found");
+        }
+        res.status(200).send(ans);
+    }catch(err){
+        res.status(500).send("some server side error: "+ err.message);
+    }
+}
 
-module.exports = { createProblem , updateProblem , deleteProblem , fetchProblemById , fetchAllProblem , solvedProblem };
+module.exports = { createProblem , updateProblem , deleteProblem , fetchProblemById , fetchAllProblem , solvedProblem , submissionHistory };

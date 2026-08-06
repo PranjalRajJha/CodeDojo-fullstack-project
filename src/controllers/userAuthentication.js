@@ -6,6 +6,7 @@ const validate = require("../utils/validate");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const redisClient = require("../config/redis");
+const Submission = require("../models/submission");
 
 const register = async (req,res) => {
     try{
@@ -82,5 +83,17 @@ const adminRegister = async (req,res) => {
 
     }
 }
+const deleteUser = async (req,res) => {
+    try{
+        //delete user ka account and their submissions 
+        const userId = req.result._id;
+        await User.findByIdAndDelete(userId);
+        await Submission.deleteMany({userId});
+        res.status(200).send("user deleted successfully");
+    }catch(err){
+        console.log(err);
+        res.status(500).send("some error occurred: "+ err);
+    }
+}
 
-module.exports = { register , login , logout , adminRegister };
+module.exports = { register , login , logout , adminRegister , deleteUser };

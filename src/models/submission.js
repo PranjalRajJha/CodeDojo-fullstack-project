@@ -50,6 +50,9 @@ const submissionSchema = new Schema({
   timestamps: true
 });
 
+//1 = ascending order , -1 = descending order , here userId is in ascending order and their problem solved corresponding to them are also in ascending. This is compound index
+submissionSchema.index({userId:1 , problemId:1});
+
 const Submission = mongoose.model("submission",submissionSchema);
 
 module.exports = Submission;

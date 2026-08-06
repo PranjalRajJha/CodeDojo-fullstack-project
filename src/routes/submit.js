@@ -6,8 +6,9 @@ const submitRouter = express.Router();
 const adminMiddleware = require("../middleware/adminMiddleware");
 const userMiddleware = require("../middleware/userMiddleware");
 const {submittedCode , runCode} = require("../controllers/userSubmission");
+const submitCodeRateLimiter = require("../middleware/submitCodeRateLimiter");
 
-submitRouter.post("/submit/:id" , userMiddleware , submittedCode);
-submitRouter.post("/run/:id" , userMiddleware , runCode);
+submitRouter.post("/submit/:id" , userMiddleware , submitCodeRateLimiter, submittedCode);
+submitRouter.post("/run/:id" , userMiddleware , submitCodeRateLimiter, runCode);
 
 module.exports = submitRouter;
