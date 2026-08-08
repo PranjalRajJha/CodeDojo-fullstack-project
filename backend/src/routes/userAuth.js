@@ -14,6 +14,20 @@ authRouter.post("/login",login);
 authRouter.post("/logout", userMiddleware ,logout);
 authRouter.post("/admin/register", adminMiddleware ,adminRegister);
 authRouter.delete("/delete",userMiddleware, deleteUser)
-// authRouter.get("/profile",getProfile);
+authRouter.get("/checkUser",userMiddleware ,(req,res)=>{
+    try{
+        const reply = {
+        firstName:req.result.firstName,
+        emailId:req.result.emailId,
+        _id:req.result._id
+    }
+    res.status(200).json({
+        user:reply,
+        message:"Valid User"
+    })
+    }catch(err){
+        res.status(400).send(err);
+    }
+});
 
 module.exports = authRouter;

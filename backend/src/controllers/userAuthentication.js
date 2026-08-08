@@ -16,9 +16,17 @@ const register = async (req,res) => {
         req.body.role = "user";
 
         const user = await User.create(req.body); //it already checks if emailid is available thus no need to call db for verification
+        const reply = {
+            firstName: user.firstName,
+            emailId: user.emailId,
+            _id: user._id
+        }
         const token = jwt.sign( {_id:user._id , emailId: emailId , role:"user"} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
         res.cookie("token",token,{maxAge: 60*60*1000});
-        res.status(201).send("user registered successfully");
+        res.status(201).json({
+            user:reply,
+            message:"User Logged in successfully"
+        });
     }catch(err){
         res.status(400).send("error is:"+err.message);
     }
@@ -41,9 +49,17 @@ const login = async (req,res) => {
         if(!passMatchCheck){
         throw new Error("Invalid emailId or password");
         }
+        const reply = {
+            firstName: user.firstName,
+            emailId: user.emailId,
+            _id: user._id
+        }
         const token = jwt.sign( {_id:user._id , emailId, role:user.role} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
         res.cookie("token",token,{maxAge: 60*60*1000});
-        res.status(200).send("user logged in successfully");       
+        res.status(201).json({
+            user:reply,
+            message:"User Logged in successfully"
+        });       
     }catch(err){
         res.status(401).send("error occured:"+err.message);
     }

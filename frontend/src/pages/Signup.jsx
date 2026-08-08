@@ -1,57 +1,91 @@
-// import { useEffect , useState } from "react";
-
-// export default function Signup(){
-//     const [name,setName] = useState("");
-//     const [email,setEmail] = useState("");
-//     const [password,setPassword] = useState("");
-//     const handleSubmit = (e) => {
-//         //run validation on fields , send to backend via axios call
-//         e.preventDefault();
-//         console.log(name,email,password);
-//     }
-
-//     return(
-//         <>
-//         <form onSubmit={handleSubmit} className="flex flex-col justify-center items-center min-h-screen gap-y-2">
-//             <input type="text" value={name} placeholder="Enter Your Firstname" onChange={(e)=>setName(e.target.value)}></input>
-//             <input type="email" value={email} placeholder="Enter Your EmailId" onChange={(e)=>setEmail(e.target.value)}></input>
-//             <input type="password" value={password} placeholder="Enter Your Password" onChange={(e)=>setPassword(e.target.value)}></input>
-//             <button type="submit">Submit</button>
-//         </form>
-//         </>
-//     )
-// }
-
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from "zod";
+import { z } from 'zod';
 
-//schema validation for signup form
 const signupSchema = z.object({
-    firstName:z.string().min(3,"Name too short").max(20,"Name too large"),
-    lastName:z.string(),
-    emailId:z.string().email("invalid emailId"),
-    password:z.string().min(8,"Min 8 length pass required")
-})
-export default function Signup(){
-    const {
+  firstName: z.string().min(3, "Minimum character should be 3"),
+  emailId: z.string().email("Invalid Email"),
+  password: z.string().min(8, "Password is to weak")
+});
+
+function Signup() {
+  const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({resolver:zodResolver(signupSchema)});
+  } = useForm({ resolver: zodResolver(signupSchema) });
 
-    return(
-        <>
-        <form onSubmit={handleSubmit((data) => console.log(data))}>
-            <input {...register('firstName',{ required: true })} placeholder='Enter Your Name' />
-            <input {...register('lastName')} placeholder='Enter Your last name' />
-            <input {...register('emailId',{ required: true })} placeholder='Enter Your emailId' />
-            <input {...register('password',{ required: true })} placeholder='Enter Your password' type='password' />
-            {errors.firstName && <p>first name is required.</p>}
-            {errors.emailId && <p>email id is required.</p>}
-            {errors.password && <p>Password is required.</p>}
-            <button type='submit' className='btn btn-lg'>Submit</button>
-        </form>
-        </>
-    )
+  const onSubmit = (data) => {
+    console.log(data);
+
+    // Backend data ko send kar dena chaiye?
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4"> {/* Centering container */}
+      <div className="card w-96 bg-base-100 shadow-xl"> {/* Existing card styling */}
+        <div className="card-body">
+          <h2 className="card-title justify-center text-3xl">Leetcode</h2> {/* Centered title */}
+          <form onSubmit={handleSubmit(onSubmit)}>
+            {/* Existing form fields */}
+            <div className="form-control">
+              <label className="label mb-1">
+                <span className="label-text">First Name</span>
+              </label>
+              <input
+                type="text"
+                placeholder="John"
+                className={`input input-bordered ${errors.firstName && 'input-error'}`}
+                {...register('firstName')}
+              />
+              {errors.firstName && (
+                <span className="text-error">{errors.firstName.message}</span>
+              )}
+            </div>
+
+            <div className="form-control  mt-4">
+              <label className="label mb-1">
+                <span className="label-text">Email</span>
+              </label>
+              <input
+                type="email"
+                placeholder="john@example.com"
+                className={`input input-bordered ${errors.emailId && 'input-error'}`}
+                {...register('emailId')}
+              />
+              {errors.emailId && (
+                <span className="text-error">{errors.emailId.message}</span>
+              )}
+            </div>
+
+            <div className="form-control mt-4">
+              <label className="label mb-1">
+                <span className="label-text">Password</span>
+              </label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className={`input input-bordered ${errors.password && 'input-error'}`}
+                {...register('password')}
+              />
+              {errors.password && (
+                <span className="text-error">{errors.password.message}</span>
+              )}
+            </div>
+
+            <div className="form-control mt-6 flex justify-center">
+              <button
+                type="submit"
+                className="btn btn-primary"
+              >
+                Sign Up
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
 }
+
+export default Signup;
