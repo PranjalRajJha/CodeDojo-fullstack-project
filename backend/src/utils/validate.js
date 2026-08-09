@@ -15,7 +15,13 @@ const validate = (data) => {
     if(!validator.isEmail(data.emailId)){
         throw new Error("invalid emailid");
     }
-    if(!validator.isStrongPassword(data.password)){
+    if(!validator.isStrongPassword(data.password , {
+    minLength: 8,
+    minLowercase: 1,
+    minUppercase: 1,
+    minNumbers: 1,
+    minSymbols: 1
+  })){
         throw new Error("choose strong password that consists caps letter,small letter,numbers and special symbols all together");
     }
     if(data.firstName.length < 3){

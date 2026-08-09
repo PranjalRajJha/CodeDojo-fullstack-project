@@ -29,6 +29,7 @@ const register = async (req,res) => {
         });
     }catch(err){
         res.status(400).send("error is:"+err.message);
+        console.log("error iss:"+err.message);
     }
 }
 
