@@ -5,6 +5,7 @@ const axios = require('axios');
 const getLanguageById = (lang) =>{
     const language = {
         cpp: 105,
+        "c++": 105,
         java: 91,
         javascript: 102,
         python: 109,
@@ -35,9 +36,14 @@ async function fetchData() {
 		const response = await axios.request(options);
         return response.data;
 		// console.log(response.data);
-	} catch (error) {
-		console.error(error);
-	}
+	}catch (err) {
+    console.log(
+        "JUDGE0 ERROR:",
+        JSON.stringify(err.response?.data, null, 2)
+    );
+
+    throw err;
+}
 }
 
 return await fetchData();
@@ -71,9 +77,14 @@ async function fetchData() {
 		const response = await axios.request(options);
 		console.log(response.data);
         return response.data;
-	} catch (error) {
-		console.error(error);
-	}
+	}catch (err) {
+    console.log(
+        "JUDGE0 ERROR:",
+        JSON.stringify(err.response?.data, null, 2)
+    );
+
+    throw err;
+}
 }
 
 //loop runs until the if condition satisfied

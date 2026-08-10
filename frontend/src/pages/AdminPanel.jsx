@@ -87,6 +87,7 @@ function AdminPanel() {
       alert(`Error: ${error.response?.data?.message || error.message}`);
     }
   };
+  console.log("ADMIN PANEL RENDERED");
 
   return (
     <div className="container mx-auto p-6">

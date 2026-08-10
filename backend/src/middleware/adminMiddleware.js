@@ -2,10 +2,13 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 const redisClient = require("../config/redis");
 
-const adminMiddleware = async (req,res,next) => {
-    try{
+const adminMiddleware = async (req, res, next) => {
+    try {
+        console.log("ADMIN COOKIES:", req.cookies);
+
         const { token } = req.cookies;
-        if(!token){
+
+        if (!token) {
             throw new Error("invalid token");
         }
 
@@ -17,8 +20,8 @@ const adminMiddleware = async (req,res,next) => {
         }
 
         const result = await User.findById(_id);
-        if(payload.role != "admin"){
-            throw new Error("invalid token");
+        if(result.role !== "admin"){
+            return res.status(403).send("Admin access required");
         }
         if(!result){
             throw new Error("user doesnot exists");

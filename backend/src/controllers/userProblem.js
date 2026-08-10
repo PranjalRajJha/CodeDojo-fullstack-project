@@ -12,7 +12,8 @@ const createProblem = async (req,res) => {
         // this for loop code checks code of each lang and then moves to other, for ex: run code for c++ if everything ok move to js and then so on till all languages completed
         for({language,completeCode} of referenceSolution){
             const languageId = getLanguageById(language);
-
+console.log("LANGUAGE RECEIVED:", language);
+console.log("LANGUAGE ID:", languageId);
             const submissions = visibleTestCases.map((testcase)=>({
                 source_code:completeCode,
                 language_id:languageId,

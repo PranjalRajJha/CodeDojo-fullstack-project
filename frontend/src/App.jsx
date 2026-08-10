@@ -25,28 +25,53 @@ function App() {
       </div>
     )
   }
+  console.log({
+    isAuthenticated,
+    user,
+    role: user?.role,
+    loading
+});
+console.log("ADMIN CONDITION:", isAuthenticated && user?.role === "admin");
 
-  return (
-    <>
-    {/* ternary operator used , if auth token present go to homepage else to respective page */}
-      <Routes>
-        <Route path="/" element={isAuthenticated ? <Homepage/> : <Navigate to="/signup"/>}>
-        </Route>
+return(
+<Routes>
+    <Route
+        path="/"
+        element={
+            isAuthenticated
+                ? <Homepage />
+                : <Navigate to="/login" replace />
+        }
+    />
 
-        <Route path="/signup" element={isAuthenticated?<Navigate to="/"
-        />:<Signup/>}>
-        </Route>
+    <Route
+        path="/signup"
+        element={
+            isAuthenticated
+                ? <Navigate to="/" replace />
+                : <Signup />
+        }
+    />
 
-        <Route path="/login" element={isAuthenticated?<Navigate to="/"
-        />:<Login/>}>
-        </Route>
+    <Route
+        path="/login"
+        element={
+            isAuthenticated
+                ? <Navigate to="/" replace />
+                : <Login />
+        }
+    />
 
-        <Route path="/admin" element = {user?.role === "admin" ? <AdminPanel/> : <Navigate to="/" replace /> } >
-        </Route>
-
-      </Routes>
-    </>
-  )
+    <Route
+        path="/admin"
+        element={
+            isAuthenticated && user?.role === "admin"
+                ? <AdminPanel />
+                : <Navigate to="/" replace />
+        }
+    />
+</Routes>
+);
 }
 
 export default App;
