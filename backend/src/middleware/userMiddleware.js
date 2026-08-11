@@ -4,11 +4,12 @@ const redisClient = require("../config/redis");
 
 const userMiddleware = async (req,res,next) => {
     try{
+                console.log("COOKIES:", req.cookies);
+
         const { token } = req.cookies;
         if(!token){
             throw new Error("invalid token");
         }
-
         const payload = await jwt.verify(token,process.env.JWT_SECRET_KEY);
 
         const {_id} = payload;
@@ -29,7 +30,7 @@ const userMiddleware = async (req,res,next) => {
         next();
     }catch (err) {
     console.error(err);
-    res.status(500).send(err.message);
+    res.status(401).send(err.message);
     }
 }
 

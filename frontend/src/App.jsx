@@ -7,6 +7,7 @@ import { checkAuth } from './authSlice';
 import { useDispatch,useSelector } from 'react-redux';
 import { useEffect } from 'react';
 import AdminPanel from "./pages/AdminPanel";
+import ProblemPage from "./pages/ProblemPage";
 
 
 
@@ -70,6 +71,8 @@ return(
                 : <Navigate to="/" replace />
         }
     />
+    <Route path="/problem/:problemId" element={<ProblemPage/>}>
+    </Route>
 </Routes>
 );
 }
