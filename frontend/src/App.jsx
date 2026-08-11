@@ -6,8 +6,10 @@ import Signup from './pages/Signup';
 import { checkAuth } from './authSlice';
 import { useDispatch,useSelector } from 'react-redux';
 import { useEffect } from 'react';
-import AdminPanel from "./pages/AdminPanel";
+import AdminPanel from "./components/AdminPanel";
 import ProblemPage from "./pages/ProblemPage";
+import Admin from "./pages/Admin";
+import AdminDelete from "./components/AdminDelete";
 
 
 
@@ -32,7 +34,6 @@ function App() {
     role: user?.role,
     loading
 });
-console.log("ADMIN CONDITION:", isAuthenticated && user?.role === "admin");
 
 return(
 <Routes>
@@ -63,16 +64,20 @@ return(
         }
     />
 
-    <Route
-        path="/admin"
-        element={
-            isAuthenticated && user?.role === "admin"
-                ? <AdminPanel />
-                : <Navigate to="/" replace />
-        }
+    <Route path="/admin" element={ isAuthenticated && user?.role === "admin"
+        ? <Admin /> : <Navigate to="/" replace />}
     />
+
+    <Route path="/admin/create" element={isAuthenticated && user?.role === "admin" ? <AdminPanel /> : <Navigate to="/" replace />}>
+    </Route>
+
+    <Route path="/admin/delete" element={isAuthenticated && user?.role === "admin" ? <AdminDelete /> : <Navigate to="/" replace />}>
+    </Route>
+
     <Route path="/problem/:problemId" element={<ProblemPage/>}>
     </Route>
+
+
 </Routes>
 );
 }

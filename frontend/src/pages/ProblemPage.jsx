@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 // import { useForm } from 'react-hook-form';
 import Editor from '@monaco-editor/react';
 import { useParams } from 'react-router';
-import axiosClient from "../utils/axiosClient"
+import axiosClient from "../utils/axiosClient";
+import SubmissionHistory from '../components/SubmissionHistory';
 
 
 const ProblemPage = () => {
@@ -171,6 +172,7 @@ const ProblemPage = () => {
             const response = await axiosClient.get(
                 `/problem/problemById/${problemId}`
             );
+
 
             setProblem(response.data);
         } catch (error) {
@@ -396,9 +398,8 @@ useEffect(() => {
               {activeLeftTab === 'submissions' && (
                 <div>
                   <h2 className="text-xl font-bold mb-4">My Submissions</h2>
-                  <div className="text-gray-500">
-                    Your submission history will appear here.
-                  </div>
+                      <div><SubmissionHistory problemId={problemId}>
+                        </SubmissionHistory></div>
                 </div>
               )}
             </>
