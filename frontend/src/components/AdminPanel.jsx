@@ -23,7 +23,7 @@ const problemSchema = z.object({
       output: z.string().min(1, 'Output is required')
     })
   ).min(1, 'At least one hidden test case required'),
-  startCode: z.array(
+  starterCode: z.array(
     z.object({
       language: z.enum(['C++', 'Java', 'JavaScript']),
       initialCode: z.string().min(1, 'Initial code is required')
@@ -47,7 +47,7 @@ function AdminPanel() {
   } = useForm({
     resolver: zodResolver(problemSchema),
     defaultValues: {
-      startCode: [
+      starterCode: [
         { language: 'C++', initialCode: '' },
         { language: 'Java', initialCode: '' },
         { language: 'JavaScript', initialCode: '' }
@@ -265,7 +265,7 @@ function AdminPanel() {
                   </label>
                   <pre className="bg-base-300 p-4 rounded-lg">
                     <textarea
-                      {...register(`startCode.${index}.initialCode`)}
+                      {...register(`starterCode.${index}.initialCode`)}
                       className="w-full bg-transparent font-mono"
                       rows={6}
                     />

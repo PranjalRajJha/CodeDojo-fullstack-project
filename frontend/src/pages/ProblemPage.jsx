@@ -32,7 +32,7 @@ const ProblemPage = () => {
             );
 
 
-            setProblem(response.data);
+setProblem(response.data);
         } catch (error) {
             console.error('Error fetching problem:', error);
         } finally {
@@ -44,13 +44,12 @@ const ProblemPage = () => {
 }, [problemId]);
   // Update code when language changes
 useEffect(() => {
-    if (!problem) return;
+    if (!problem?.starterCode?.length) return;
 
     const initialCode =
         problem.starterCode.find(
             sc => sc.language === selectedLanguage
         )?.initialCode || '';
-
 
     setCode(initialCode);
 }, [problem, selectedLanguage]);
@@ -265,7 +264,7 @@ useEffect(() => {
                 <div className="prose max-w-none">
                   <h2 className="text-xl font-bold mb-4">Chatbot</h2>
                   <div className="whitespace-pre-wrap text-sm leading-relaxed">
-                  <Chatbot></Chatbot>
+                  <Chatbot problem={problem}></Chatbot>
                   </div>
                 </div>
               )}

@@ -8,6 +8,7 @@ const redisClient = require("./config/redis");
 const problemRouter = require("./routes/problemCreation");
 const submitRouter = require("./routes/submit");
 const cors = require("cors");
+const aiRouter = require("./routes/Chatbot");
 
 
 app.use(express.json());
@@ -20,6 +21,7 @@ app.use(cors({
 app.use("/user", authRouter);
 app.use("/problem",problemRouter);
 app.use("/submission",submitRouter);
+app.use("/chatBot" , aiRouter);
 
 const initializeConnection = async()=>{
     try{

@@ -5,10 +5,13 @@ import { Send } from 'lucide-react';
 
 function Chatbot({problem}) {
     const [messages, setMessages] = useState([
-        { role: 'model', content: "Hi, How are you" },
-        { role: 'user', content: "I am Good" }
+        {
+            role: "model",
+            parts: [
+                { text: "Hi! I'm your coding assistant. Ask me anything about this problem, including hints, approaches, debugging, or time and space complexity." }
+            ]
+        }
     ]);
-
     const { register, handleSubmit, reset,formState: {errors} } = useForm();
     const messagesEndRef = useRef(null);
 
@@ -18,19 +21,23 @@ function Chatbot({problem}) {
 
     const onSubmit = async (data) => {
         
-        setMessages(prev => [...prev, { role: 'user', content: data.message }]);
+        setMessages(prev => [...prev, { role: 'user', parts:[{text: data.message}] }]);
         reset();
 
         try {
             
-            const response = await axiosClient.post("/chat/ai", {
-                message: data.message
+            const response = await axiosClient.post("/chatBot/chat", {
+                message: data.message,
+                problemTitle: problem.title,
+                description: problem.description,
+                starterCode: problem.starterCode,
+                testCases: problem.visibleTestCases
             });
 
            
             setMessages(prev => [...prev, { 
                 role: 'model', 
-                content: response.data.message || response.data.content 
+                parts: [{text : response.data.message || response.data.content}] 
             }]);
         } catch (error) {
             console.error("API Error:", error);
@@ -42,7 +49,7 @@ function Chatbot({problem}) {
     };
 
     return (
-        <div className="flex flex-col h-screen max-h-[80vh] min-h-[500px]">
+        <div className="flex flex-col h-screen max-h-[80vh] min-h-125">
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
                 {messages.map((msg, index) => (
                     <div 
@@ -50,7 +57,7 @@ function Chatbot({problem}) {
                         className={`chat ${msg.role === "user" ? "chat-end" : "chat-start"}`}
                     >
                         <div className="chat-bubble bg-base-200 text-base-content">
-                            {msg.content}
+                            {msg.parts.map((part, i) => ( <span key={i}>{part.text}</span>))}
                         </div>
                     </div>
                 ))}
