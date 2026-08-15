@@ -9,6 +9,7 @@ const problemRouter = require("./routes/problemCreation");
 const submitRouter = require("./routes/submit");
 const cors = require("cors");
 const aiRouter = require("./routes/Chatbot");
+const videoRouter = require("./routes/videoCreator");
 
 
 app.use(express.json());
@@ -22,6 +23,7 @@ app.use("/user", authRouter);
 app.use("/problem",problemRouter);
 app.use("/submission",submitRouter);
 app.use("/chatBot" , aiRouter);
+app.use("/video", videoRouter);
 
 const initializeConnection = async()=>{
     try{
@@ -35,3 +37,5 @@ const initializeConnection = async()=>{
     }
 }
 initializeConnection();
+
+// CLOUDINARY_URL=cloudinary://295956895774544:z45x_N10IyW45RMe9tTKTHmUE5w@graphj0x

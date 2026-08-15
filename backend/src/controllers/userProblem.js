@@ -2,6 +2,7 @@
 const {getLanguageById,submitBatch,submitToken} = require("../utils/problemUtility");
 const Problem = require("../models/problem");
 const User = require("../models/user");
+const SolutionVideo = require("../models/solutionVideo");
 
 const createProblem = async (req,res) => {
     
@@ -122,6 +123,17 @@ const fetchProblemById = async (req,res) => {
         if(!dsaProblem){
             return res.status(404).send("No such problems exist");
         }
+    const videos = await SolutionVideo.find({problemId:id});
+
+    if(videos){    
+    getProblem.secureUrl = secureUrl;
+    getProblem.cloudinaryPublicId = cloudinaryPublicId;
+    getProblem.thumbnailUrl = thumbnailUrl;
+    getProblem.duration = duration;
+
+    return res.status(200).send(getProblem);
+    }
+
         res.status(200).send(dsaProblem);
     }catch(err){
     console.error("FETCH PROBLEM ERROR:", err);

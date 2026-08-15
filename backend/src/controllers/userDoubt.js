@@ -2,7 +2,7 @@ const { GoogleGenAI } = require("@google/genai");
 
 
 const solveDoubt = async (req,res) => {
-    const ai = new GoogleGenAI({apiKey : process.env.AI_KEY});
+    const ai = new GoogleGenAI({apiKey : process.env.GEMINI_API_KEY});
     try{
         const {message,problemTitle,description,starterCode,testCases} = req.body;
 
