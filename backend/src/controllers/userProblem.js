@@ -123,7 +123,7 @@ const fetchProblemById = async (req,res) => {
         if(!dsaProblem){
             return res.status(404).send("No such problems exist");
         }
-    const videos = await SolutionVideo.find({problemId:id});
+    const videos = await SolutionVideo.findOne({problemId:id});
 
     if(videos){    
     getProblem.secureUrl = secureUrl;
