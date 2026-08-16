@@ -113,33 +113,39 @@ const deleteProblem = async (req,res) => {
         res.status(400).send("some error occured: "+err.message);
     }
 }
-const fetchProblemById = async (req,res) => {
-    try{
+const fetchProblemById = async (req, res) => {
+    try {
         const { id } = req.params;
-        if(!id){
+
+        if (!id) {
             return res.status(400).send("send Id");
         }
-        const dsaProblem = await Problem.findById(id).select("_id title description difficulty tags visibleTestCases starterCode referenceSolution");
-        if(!dsaProblem){
+
+        const dsaProblem = await Problem.findById(id)
+            .select("_id title description difficulty tags visibleTestCases starterCode referenceSolution");
+
+        if (!dsaProblem) {
             return res.status(404).send("No such problems exist");
         }
-    const videos = await SolutionVideo.findOne({problemId:id});
 
-    if(videos){    
-    getProblem.secureUrl = secureUrl;
-    getProblem.cloudinaryPublicId = cloudinaryPublicId;
-    getProblem.thumbnailUrl = thumbnailUrl;
-    getProblem.duration = duration;
+        const video = await SolutionVideo.findOne({ problemId: id });
 
-    return res.status(200).send(getProblem);
+        // Convert mongoose document to normal JS object
+        const problem = dsaProblem.toObject();
+
+        if (video) {
+            problem.secureUrl = video.secureUrl;
+            problem.thumbnailUrl = video.thumbnailUrl;
+            problem.duration = video.duration;
+        }
+
+        return res.status(200).json(problem);
+
+    } catch (err) {
+        console.error("FETCH PROBLEM ERROR:", err);
+        return res.status(500).send("Error: " + err.message);
     }
-
-        res.status(200).send(dsaProblem);
-    }catch(err){
-    console.error("FETCH PROBLEM ERROR:", err);
-    res.status(500).send("Error: " + err.message);
-}
-}
+};
 const fetchAllProblem = async (req, res) => {
     try {
         //applied pagination

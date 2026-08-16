@@ -11,6 +11,7 @@ cloudinary.config({
 
 const generateUploadSignature = async (req,res) => {
     try{
+
         const { problemId } = req.params;
         const userId = req.result._id;
         //check if problem exists
@@ -34,6 +35,7 @@ const generateUploadSignature = async (req,res) => {
             uploadParams,
             process.env.CLOUDINARY_SECRET_KEY
         );
+
         res.json({
         signature,
         timestamp,
@@ -42,13 +44,13 @@ const generateUploadSignature = async (req,res) => {
         cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
         upload_url: `https://api.cloudinary.com/v1_1/${process.env.CLOUDINARY_CLOUD_NAME}/video/upload`,
         });
+
     }
    catch (error) {
     console.error('Error generating upload signature:', error);
     res.status(500).json({ error: 'Failed to generate upload credentials' });
   }
 }
-
 const saveVideoMetadata = async (req,res) => {
 try {
     const {

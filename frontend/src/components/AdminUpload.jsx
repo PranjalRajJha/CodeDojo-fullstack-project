@@ -51,6 +51,7 @@ console.log("PROBLEM ID:", problemId);
   cloud_name,
   upload_url
 });
+
     
           // Step 2: Create FormData for Cloudinary upload
           const formData = new FormData();
@@ -61,15 +62,16 @@ console.log("PROBLEM ID:", problemId);
           formData.append('api_key', api_key);
     
           // Step 3: Upload directly to Cloudinary
-          const uploadResponse = await axios.post(upload_url, formData, {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
-            onUploadProgress: (progressEvent) => {
-              const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+        const uploadResponse = await axios.post(upload_url, formData, {
+          onUploadProgress: (progressEvent) => {
+            if (progressEvent.total) {
+              const progress = Math.round(
+                (progressEvent.loaded * 100) / progressEvent.total
+              );
               setUploadProgress(progress);
-            },
-          });
+            }
+          },
+        });
     
           const cloudinaryResult = uploadResponse.data;
     
@@ -85,19 +87,21 @@ console.log("PROBLEM ID:", problemId);
           reset(); // Reset form after successful upload
           
         } catch (err) {
-  console.error("UPLOAD ERROR:", err);
-  console.error("STATUS:", err.response?.status);
-  console.error("DATA:", err.response?.data);
-  console.error("HEADERS:", err.response?.headers);
+    console.log("UPLOAD ERROR:", err);
+    console.log("STATUS:", err.response?.status);
+    console.log("DATA:", err.response?.data);
+    console.log("CLOUDINARY ERROR:", err.response?.data?.error);
+    console.log("CLOUDINARY MESSAGE:", err.response?.data?.error?.message);
 
-  setError('root', {
-    type: 'manual',
-    message:
-      err.response?.data?.error?.message ||
-      err.response?.data?.message ||
-      'Upload failed. Please try again.'
-  });
-} finally {
+    setError('root', {
+        type: 'manual',
+        message:
+            err.response?.data?.error?.message ||
+            err.response?.data?.message ||
+            'Upload failed. Please try again.'
+    });
+}
+ finally {
           setUploading(false);
           setUploadProgress(0);
         }
