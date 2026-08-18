@@ -123,7 +123,7 @@ const fetchProblemById = async (req, res) => {
         }
 
         const dsaProblem = await Problem.findById(id)
-            .select("_id title description difficulty tags visibleTestCases starterCode referenceSolution");
+            .select("_id title description difficulty tags visibleTestCases hiddenTestCases starterCode referenceSolution constraints");
 
         if (!dsaProblem) {
             return res.status(404).send("No such problems exist");

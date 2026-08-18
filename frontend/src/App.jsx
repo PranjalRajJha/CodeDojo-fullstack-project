@@ -12,6 +12,7 @@ import Admin from "./pages/Admin";
 import AdminDelete from "./components/AdminDelete";
 import AdminVideo from "./components/AdminVideo";
 import AdminUpload from "./components/AdminUpload";
+import AdminUpdate from "./components/AdminUpdate";
 
 
 
@@ -81,6 +82,11 @@ return(
 
     <Route path="/admin/upload/:problemId" element={isAuthenticated && user?.role === "admin" ? <AdminUpload /> : <Navigate to="/" replace />}>
     </Route>
+
+    <Route path="/admin/update" element={isAuthenticated && user?.role === "admin" ? <AdminUpdate /> : <Navigate to="/" replace />}>
+    </Route>
+    
+    <Route path="/admin/update/:id" element={<AdminUpdate />}/>
 
     <Route path="/problem/:problemId" element={<ProblemPage/>}>
     </Route>

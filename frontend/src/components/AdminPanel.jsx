@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import axiosClient from '../utils/axiosClient';
 import { useNavigate } from 'react-router';
+import BackButton from '../components/BackButton';
 
 // Zod schema matching the problem schema
 const problemSchema = z.object({
@@ -92,6 +93,7 @@ function AdminPanel() {
   return (
     <div className="container mx-auto p-6">
       <h1 className="text-3xl font-bold mb-6">Create New Problem</h1>
+      <BackButton to="/admin" text="Back to Admin" />
       
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Basic Information */}

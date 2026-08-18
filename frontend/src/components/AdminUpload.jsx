@@ -3,14 +3,12 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import axiosClient from '../utils/axiosClient'
+import BackButton from '../components/BackButton';
 
 function AdminUpload(){
     
 const { problemId } = useParams();
 
-console.log("URL:", window.location.href);
-console.log("PARAM:", JSON.stringify(problemId));
-console.log("PARAM LENGTH:", problemId?.length);
 
 console.log("PROBLEM ID:", problemId);
     
@@ -223,6 +221,8 @@ console.log("PROBLEM ID:", problemId);
             
             </div>
           </div>
+                        <BackButton to="/admin" />
+
         </div>
     );
 }
