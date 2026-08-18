@@ -11,7 +11,7 @@ const AdminDelete = () => {
   const fetchProblems = async () => {
     try {
       setLoading(true);
-      const { data } = await axiosClient.get('/problem/problem');
+      const { data } = await axiosClient.get('/problem/problem?page=1&limit=100');
       setProblems(data.problems);
     } catch (err) {
       setError('Failed to fetch problems');

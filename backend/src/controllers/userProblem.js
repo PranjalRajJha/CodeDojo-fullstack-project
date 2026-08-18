@@ -149,16 +149,17 @@ const fetchProblemById = async (req, res) => {
 };
 const fetchAllProblem = async (req, res) => {
     try {
-        //applied pagination
         const page = Number(req.query.page) || 1;
-        const limit = 5;
-        //Problem.countDocuments() gives no of doc/entries in db
+        const requestedLimit = Number(req.query.limit) || 5;
+        const limit = Math.min(requestedLimit, 100);
+
         const totalProblems = await Problem.countDocuments();
-        //for page 1 skip 0 for page 2 skip 5 for page 3 skip 10 and so on
-        const dsaProblems = await Problem.find({}).select("_id title difficulty tags ")
+
+        const dsaProblems = await Problem.find({})
+            .select("_id title difficulty tags")
             .skip((page - 1) * limit)
             .limit(limit);
-        //ceil used to store remaining probs in last page
+
         return res.status(200).json({
             page,
             limit,
@@ -168,7 +169,9 @@ const fetchAllProblem = async (req, res) => {
         });
 
     } catch (err) {
-        return res.status(400).send("Some error occurred: " + err.message);
+        return res.status(400).send(
+            "Some error occurred: " + err.message
+        );
     }
 };
 const solvedProblem = async (req,res) => {
