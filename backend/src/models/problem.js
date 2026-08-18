@@ -21,7 +21,7 @@ const problemSchema = new Schema({
     },
     tags: [{
         type:String,
-        enum:['array','linked list','stack','queue','dp','graph','others'],
+        enum:['array','linked list','stack','queue','dp','graph','greedy','sorting','others'],
         required:true
     }],
     visibleTestCases: [
