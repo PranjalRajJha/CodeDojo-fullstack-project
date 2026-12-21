@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { NavLink, useNavigate, useParams } from 'react-router';
 import { Edit, ArrowLeft } from 'lucide-react';
 import axiosClient from '../utils/axiosClient';
+import { difficultyClass, capitalize } from '../utils/ui';
 
 const problemSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -328,7 +329,7 @@ const { data } = await axiosClient.get(
   if (error) {
 
     return (
-      <div className="container mx-auto p-6">
+      <div className="">
 
         <div className="alert alert-error">
           <span>{error}</span>
@@ -356,9 +357,9 @@ const { data } = await axiosClient.get(
   if (!id) {
 
     return (
-      <div className="min-h-screen bg-base-200">
+      <div className="">
 
-        <div className="container mx-auto p-6">
+        <div className="">
 
           {/* Header */}
 
@@ -366,7 +367,7 @@ const { data } = await axiosClient.get(
 
             <div>
 
-              <h1 className="text-3xl font-bold">
+              <h1 className="text-2xl font-semibold tracking-tight">
                 Update Problem
               </h1>
 
@@ -389,11 +390,11 @@ const { data } = await axiosClient.get(
 
           {/* Problems */}
 
-          <div className="card bg-base-100 shadow-xl">
+          <div className="card bg-base-100 border border-base-300">
 
             <div className="card-body p-0">
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-box border border-base-300 bg-base-100">
 
                 <table className="table table-zebra">
 
@@ -425,15 +426,15 @@ const { data } = await axiosClient.get(
 
                         <td>
 
-                          <span className="badge badge-warning">
-                            {problem.difficulty}
+                          <span className={`text-sm font-medium ${difficultyClass(problem.difficulty)}`}>
+                            {capitalize(problem.difficulty)}
                           </span>
 
                         </td>
 
                         <td>
 
-                          <span className="badge badge-outline">
+                          <span className="rounded-full bg-base-300/70 px-2 py-0.5 text-xs text-base-content/70">
                             {Array.isArray(problem.tags)
                               ? problem.tags.join(', ')
                               : problem.tags}
@@ -445,7 +446,7 @@ const { data } = await axiosClient.get(
 
                           <NavLink
                             to={`/admin/update/${problem._id}`}
-                            className="btn btn-sm btn-warning"
+                            className="btn btn-xs btn-ghost text-warning hover:bg-warning/10"
                           >
 
                             <Edit size={16} />
@@ -486,7 +487,7 @@ const { data } = await axiosClient.get(
 
   return (
 
-    <div className="container mx-auto p-6">
+    <div className="">
 
       {/* Header */}
 
@@ -494,7 +495,7 @@ const { data } = await axiosClient.get(
 
         <div>
 
-          <h1 className="text-3xl font-bold">
+          <h1 className="text-2xl font-semibold tracking-tight">
             Update Problem
           </h1>
 
@@ -523,7 +524,7 @@ const { data } = await axiosClient.get(
 
         {/* BASIC INFORMATION */}
 
-        <div className="card bg-base-100 shadow-lg">
+        <div className="card bg-base-100 border border-base-300">
 
           <div className="card-body">
 
@@ -585,7 +586,7 @@ const { data } = await axiosClient.get(
 
         {/* TEST CASES */}
 
-        <div className="card bg-base-100 shadow-lg">
+        <div className="card bg-base-100 border border-base-300">
 
           <div className="card-body">
 
@@ -757,7 +758,7 @@ const { data } = await axiosClient.get(
 
         {/* CODE */}
 
-        <div className="card bg-base-100 shadow-lg">
+        <div className="card bg-base-100 border border-base-300">
 
           <div className="card-body">
 

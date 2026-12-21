@@ -1,104 +1,91 @@
-import React, { useState } from 'react';
-import { Plus, Edit, Trash2, Home, RefreshCw, Zap , Video} from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Pencil, Trash2, Video, ArrowRight } from 'lucide-react';
 import { NavLink } from 'react-router';
+import axiosClient from '../utils/axiosClient';
+
+const adminOptions = [
+  {
+    title: 'Create problem',
+    description: 'Add a new problem with test cases, starter code and reference solutions.',
+    icon: Plus,
+    tint: 'bg-success/10 text-success',
+    route: '/admin/create',
+  },
+  {
+    title: 'Update problem',
+    description: 'Edit the statement, test cases or code of an existing problem.',
+    icon: Pencil,
+    tint: 'bg-warning/10 text-warning',
+    route: '/admin/update',
+  },
+  {
+    title: 'Delete problem',
+    description: 'Remove a problem from the platform permanently.',
+    icon: Trash2,
+    tint: 'bg-error/10 text-error',
+    route: '/admin/delete',
+  },
+  {
+    title: 'Video solutions',
+    description: 'Attach a YouTube link or upload a recording for each problem.',
+    icon: Video,
+    tint: 'bg-secondary/10 text-secondary',
+    route: '/admin/video',
+  },
+];
 
 function Admin() {
-  const [selectedOption, setSelectedOption] = useState(null);
+  const [problems, setProblems] = useState(null);
 
-  const adminOptions = [
-    {
-      id: 'create',
-      title: 'Create Problem',
-      description: 'Add a new coding problem to the platform',
-      icon: Plus,
-      color: 'btn-success',
-      bgColor: 'bg-success/10',
-      route: '/admin/create'
-    },
-    {
-      id: 'update',
-      title: 'Update Problem',
-      description: 'Edit existing problems and their details',
-      icon: Edit,
-      color: 'btn-warning',
-      bgColor: 'bg-warning/10',
-      route: '/admin/update'
-    },
-    {
-      id: 'delete',
-      title: 'Delete Problem',
-      description: 'Remove problems from the platform',
-      icon: Trash2,
-      color: 'btn-error',
-      bgColor: 'bg-error/10',
-      route: '/admin/delete'
-    },
-    {
-      id: 'video',
-      title: 'Upload and Delete Videos',
-      description: 'Upload Video solution or delete them from the platform',
-      icon: Video,
-      color: 'btn-success',
-      bgColor: 'bg-success/10',
-      route: '/admin/video'
-    }
+  useEffect(() => {
+    axiosClient
+      .get('/problem/problem', { params: { page: 1, limit: 100 } })
+      .then(({ data }) => setProblems(data.problems))
+      .catch(() => setProblems([]));
+  }, []);
+
+  const count = (level) => problems?.filter((p) => p.difficulty === level).length ?? '–';
+  const stats = [
+    ['Total problems', problems?.length ?? '–', 'text-base-content'],
+    ['Easy', count('easy'), 'text-easy'],
+    ['Medium', count('medium'), 'text-medium'],
+    ['Hard', count('hard'), 'text-hard'],
   ];
 
   return (
-    <div className="min-h-screen bg-base-200">
-      <div className="container mx-auto px-4 py-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-base-content mb-4">
-            Admin Panel
-          </h1>
-          <p className="text-base-content/70 text-lg">
-            Manage coding problems on your platform
-          </p>
-        </div>
+    <div>
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight">Admin panel</h1>
+        <p className="text-sm text-base-content/60 mt-1">Manage problems and their video solutions.</p>
+      </div>
 
-        {/* Admin Options Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {adminOptions.map((option) => {
-            const IconComponent = option.icon;
-            return (
-              <div
-                key={option.id}
-                className="card bg-base-100 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 cursor-pointer"
-              >
-                <div className="card-body items-center text-center p-8">
-                  {/* Icon */}
-                  <div className={`${option.bgColor} p-4 rounded-full mb-4`}>
-                    <IconComponent size={32} className="text-base-content" />
-                  </div>
-                  
-                  {/* Title */}
-                  <h2 className="card-title text-xl mb-2">
-                    {option.title}
-                  </h2>
-                  
-                  {/* Description */}
-                  <p className="text-base-content/70 mb-6">
-                    {option.description}
-                  </p>
-                  
-                  {/* Action Button */}
-                  <div className="card-actions">
-                    <div className="card-actions">
-                    <NavLink 
-                    to={option.route}
-                   className={`btn ${option.color} btn-wide`}
-                   >
-                   {option.title}
-                   </NavLink>
-                   </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      {/* Stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        {stats.map(([label, value, tone]) => (
+          <div key={label} className="rounded-box border border-base-300 bg-base-100 px-5 py-4">
+            <div className="text-xs text-base-content/50">{label}</div>
+            <div className={`mt-1 text-3xl font-semibold tabular-nums ${tone}`}>{value}</div>
+          </div>
+        ))}
+      </div>
 
+      <div className="grid gap-4 sm:grid-cols-2">
+        {adminOptions.map(({ title, description, icon: Icon, tint, route }) => (
+          <NavLink
+            key={route}
+            to={route}
+            className="group flex flex-col min-h-52 rounded-box border border-base-300 bg-base-100 p-6 hover:border-base-content/20"
+          >
+            <span className={`grid h-12 w-12 place-items-center rounded-xl ${tint}`}>
+              <Icon size={24} />
+            </span>
+            <span className="mt-5 block text-lg font-semibold">{title}</span>
+            <span className="mt-1.5 block text-sm text-base-content/60">{description}</span>
+            <span className="mt-auto pt-5 flex items-center gap-1.5 text-sm font-medium text-base-content/50 group-hover:text-base-content">
+              Open <ArrowRight size={15} />
+            </span>
+          </NavLink>
+        ))}
       </div>
     </div>
   );

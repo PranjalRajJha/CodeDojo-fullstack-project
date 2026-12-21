@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import axiosClient from '../utils/axiosClient'
 import BackButton from '../components/BackButton';
+import { difficultyClass, capitalize } from '../utils/ui';
 
 const AdminDelete = () => {
   const [problems, setProblems] = useState([]);
@@ -61,14 +62,14 @@ const AdminDelete = () => {
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Delete Problems</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Delete Problems</h1>
       </div>
       <BackButton to="/admin" text="Back to Admin" />
 
-      <div className="overflow-x-auto">
-        <table className="table table-zebra w-full">
+      <div className="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table className="table w-full">
           <thead>
             <tr>
               <th className="w-1/12">#</th>
@@ -84,18 +85,12 @@ const AdminDelete = () => {
                 <th>{index + 1}</th>
                 <td>{problem.title}</td>
                 <td>
-                  <span className={`badge ${
-                    problem.difficulty === 'Easy' 
-                      ? 'badge-success' 
-                      : problem.difficulty === 'Medium' 
-                        ? 'badge-warning' 
-                        : 'badge-error'
-                  }`}>
-                    {problem.difficulty}
+                  <span className={`text-sm font-medium ${difficultyClass(problem.difficulty)}`}>
+                    {capitalize(problem.difficulty)}
                   </span>
                 </td>
                 <td>
-                  <span className="badge badge-outline">
+                  <span className="rounded-full bg-base-300/70 px-2 py-0.5 text-xs text-base-content/70">
                     {problem.tags}
                   </span>
                 </td>
@@ -103,7 +98,7 @@ const AdminDelete = () => {
                   <div className="flex space-x-2">
                     <button 
                       onClick={() => handleDelete(problem._id)}
-                      className="btn btn-sm btn-error"
+                      className="btn btn-xs btn-ghost text-error hover:bg-error/10"
                     >
                       Delete
                     </button>

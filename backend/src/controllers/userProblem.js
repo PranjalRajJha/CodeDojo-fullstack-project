@@ -12,7 +12,7 @@ const createProblem = async (req,res) => {
         // source_code,language_id,stdin ,expectedoutput (sent to judge0 api)
 
         // this for loop code checks code of each lang and then moves to other, for ex: run code for c++ if everything ok move to js and then so on till all languages completed
-        for({language,completeCode} of referenceSolution){
+        for(const {language,completeCode} of referenceSolution){
             const languageId = getLanguageById(language);
 console.log("LANGUAGE RECEIVED:", language);
 console.log("LANGUAGE ID:", languageId);
@@ -64,7 +64,7 @@ const updateProblem = async (req,res) => {
         if(!dsaProblem){
             return res.status(404).send("Problem doesnot exists");
         }
-        for({language,completeCode} of referenceSolution){
+        for(const {language,completeCode} of referenceSolution){
             const languageId = getLanguageById(language);
 
             const submissions = visibleTestCases.map((testcase)=>({
@@ -138,6 +138,8 @@ const fetchProblemById = async (req, res) => {
             problem.secureUrl = video.secureUrl;
             problem.thumbnailUrl = video.thumbnailUrl;
             problem.duration = video.duration;
+            problem.videoSource = video.source || "cloudinary";
+            problem.youtubeId = video.youtubeId;
         }
 
         return res.status(200).json(problem);
@@ -153,9 +155,34 @@ const fetchAllProblem = async (req, res) => {
         const requestedLimit = Number(req.query.limit) || 5;
         const limit = Math.min(requestedLimit, 100);
 
-        const totalProblems = await Problem.countDocuments();
+        // Filters apply to the whole problem bank, before pagination.
+        // ?difficulty=easy|medium|hard  ?tag=<tag>  ?status=solved
+        const query = {};
+        const { difficulty, tag, status } = req.query;
 
-        const dsaProblems = await Problem.find({})
+        const difficulties = Problem.schema.path("difficulty").enumValues;
+        if (difficulty && difficulty !== "all") {
+            if (!difficulties.includes(difficulty)) {
+                return res.status(400).send("Invalid difficulty");
+            }
+            query.difficulty = difficulty;
+        }
+
+        const tags = Problem.schema.path("tags").embeddedSchemaType.enumValues;
+        if (tag && tag !== "all") {
+            if (!tags.includes(tag)) {
+                return res.status(400).send("Invalid tag");
+            }
+            query.tags = tag; // matches problems whose tags array contains it
+        }
+
+        if (status === "solved") {
+            query._id = { $in: req.result.problemSolved };
+        }
+
+        const totalProblems = await Problem.countDocuments(query);
+
+        const dsaProblems = await Problem.find(query)
             .select("_id title difficulty tags")
             .skip((page - 1) * limit)
             .limit(limit);
@@ -194,7 +221,7 @@ const submissionHistory = async (req,res) => {
         // const ans = await Problem.find({userId,problemId});
         const ans = await Submission.find({ userId, problemId });
         if(ans.length == 0){
-            res.status(200).send("No Submissions Found");
+            return res.status(200).send("No Submissions Found");
         }
         res.status(200).send(ans);
     }catch(err){

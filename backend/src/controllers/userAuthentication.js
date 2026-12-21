@@ -7,6 +7,7 @@ const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const redisClient = require("../config/redis");
 const Submission = require("../models/submission");
+const cookieOptions = require("../utils/cookieOptions");
 
 const register = async (req,res) => {
     try{
@@ -19,15 +20,11 @@ const register = async (req,res) => {
         const reply = {
             firstName: user.firstName,
             emailId: user.emailId,
-            _id: user._id
+            _id: user._id,
+            role: user.role
         }
         const token = jwt.sign( {_id:user._id , emailId: emailId , role:"user"} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
         res.status(201).json({
             user:reply,
             message:"User Logged in successfully"
@@ -58,15 +55,11 @@ const login = async (req,res) => {
         const reply = {
             firstName: user.firstName,
             emailId: user.emailId,
-            _id: user._id
+            _id: user._id,
+            role: user.role
         }
         const token = jwt.sign( {_id:user._id , emailId, role:user.role} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
-        res.cookie("token", token, {
-            httpOnly: true,
-            secure: false,
-            sameSite: "lax",
-            maxAge: 60 * 60 * 1000
-        });
+        res.cookie("token", token, cookieOptions);
         res.status(201).json({
             user:reply,
             message:"User Logged in successfully"
@@ -84,9 +77,11 @@ const logout = async (req,res) => {
         // clear the cookie afterwards
         const {token} = req.cookies;
         const payload = jwt.decode(token);
-        await redisClient.set(`token:${token}` ,"blocklist");
-        await redisClient.expireAt(`token:${token}`,payload.exp);
-        res.cookie("token", "", {expires: new Date(0)});
+        if (redisClient.isReady && payload?.exp) {
+            await redisClient.set(`token:${token}` ,"blocklist");
+            await redisClient.expireAt(`token:${token}`,payload.exp);
+        }
+        res.clearCookie("token", { ...cookieOptions, maxAge: undefined });
         res.send("Logged Out Successfully");
         
     }catch(err){
@@ -103,11 +98,11 @@ const adminRegister = async (req,res) => {
 
         const user = await User.create(req.body); //it already checks if emailid is available thus no need to call db for verification
         const token = jwt.sign( {_id:user._id , emailId: emailId , role: "admin"} , process.env.JWT_SECRET_KEY , {expiresIn: 60*60} );
-        res.cookie("token",token,{maxAge: 60*60*1000});
+        // NOTE: don't overwrite the logged-in admin's own cookie with the new admin's token
         res.status(201).send("admin registered successfully");
 
     }catch(err){
-
+        res.status(400).send("error is:"+err.message);
     }
 }
 const deleteUser = async (req,res) => {

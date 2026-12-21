@@ -6,6 +6,9 @@ const submitCodeRateLimiter = async (req, res, next) => {
     const cooldownKey = `submit_cooldown:${userId}`;
     const minuteLimitKey = `submit_limit:${userId}`;
 
+    // If Redis is unavailable, skip rate limiting instead of blocking users
+    if (!redisClient.isReady) return next();
+
     try {
         // 1. 10-second cooldown
         const cooldown = await redisClient.set(cooldownKey, "1", {

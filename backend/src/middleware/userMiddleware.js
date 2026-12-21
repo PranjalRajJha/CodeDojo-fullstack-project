@@ -4,7 +4,6 @@ const redisClient = require("../config/redis");
 
 const userMiddleware = async (req,res,next) => {
     try{
-                console.log("COOKIES:", req.cookies);
 
         const { token } = req.cookies;
         if(!token){
@@ -22,7 +21,7 @@ const userMiddleware = async (req,res,next) => {
             throw new Error("user doesnot exists");
         }
         //check redis blocklist
-        const isBlocked = await redisClient.exists(`token:${token}`);
+        const isBlocked = redisClient.isReady ? await redisClient.exists(`token:${token}`) : 0;
         if(isBlocked){
             throw new Error("access to this token denied");
         }

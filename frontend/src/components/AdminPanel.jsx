@@ -91,13 +91,13 @@ function AdminPanel() {
   console.log("ADMIN PANEL RENDERED");
 
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">Create New Problem</h1>
+    <div className="">
+      <h1 className="text-2xl font-semibold tracking-tight mb-6">Create New Problem</h1>
       <BackButton to="/admin" text="Back to Admin" />
       
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Basic Information */}
-        <div className="card bg-base-100 shadow-lg p-6">
+        <div className="card bg-base-100 border border-base-300 p-6">
           <h2 className="text-xl font-semibold mb-4">Basic Information</h2>
           <div className="space-y-4">
             <div className="form-control">
@@ -160,7 +160,7 @@ function AdminPanel() {
         </div>
 
         {/* Test Cases */}
-        <div className="card bg-base-100 shadow-lg p-6">
+        <div className="card bg-base-100 border border-base-300 p-6">
           <h2 className="text-xl font-semibold mb-4">Test Cases</h2>
           
           {/* Visible Test Cases */}
@@ -251,7 +251,7 @@ function AdminPanel() {
         </div>
 
         {/* Code Templates */}
-        <div className="card bg-base-100 shadow-lg p-6">
+        <div className="card bg-base-100 border border-base-300 p-6">
           <h2 className="text-xl font-semibold mb-4">Code Templates</h2>
           
           <div className="space-y-6">

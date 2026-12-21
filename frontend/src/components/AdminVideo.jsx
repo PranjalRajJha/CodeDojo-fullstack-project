@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axiosClient from '../utils/axiosClient'
 import { NavLink } from 'react-router';
 import BackButton from '../components/BackButton';
+import { difficultyClass, capitalize } from '../utils/ui';
 
 
 const AdminVideo = () => {
@@ -14,7 +15,7 @@ const AdminVideo = () => {
   const fetchProblems = async () => {
     try {
       setLoading(true);
-      const { data } = await axiosClient.get('/problem/problem');
+      const { data } = await axiosClient.get('/problem/problem?page=1&limit=100');
       setProblems(data.problems);
     } catch (err) {
       setError('Failed to fetch problems');
@@ -32,11 +33,12 @@ const AdminVideo = () => {
     if (!window.confirm('Are you sure you want to delete video solution of  this problem?')) return;
     
     try {
-      await axiosClient.delete(`/video/delete/:problemId`);
-      setProblems(problems.filter(problem => problem._id !== id));
+      await axiosClient.delete(`/video/delete/${id}`);
+      // the problem stays in the list; only its video is removed
+      alert('Video solution deleted');
     } catch (err) {
-      setError(err);
       console.error(err);
+      alert(err.response?.data?.error || 'Failed to delete video');
     }
   };
 
@@ -56,21 +58,21 @@ const AdminVideo = () => {
           <svg xmlns="http://www.w3.org/2000/svg" className="stroke-current flex-shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>{error.response.data.error}</span>
+          <span>{typeof error === 'string' ? error : error.response?.data?.error || 'Something went wrong'}</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Update & Delete Video Solutions Of Problems</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Video solutions</h1>
       </div>
       <BackButton to="/admin" text="Back to Admin" />
 
-      <div className="overflow-x-auto">
-        <table className="table table-zebra w-full">
+      <div className="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+        <table className="table w-full">
           <thead>
             <tr>
               <th className="w-1/12">#</th>
@@ -88,47 +90,28 @@ const AdminVideo = () => {
       <th>{index + 1}</th>
       <td>{problem.title}</td>
       <td>
-        <span
-          className={`badge ${
-            problem.difficulty === 'Easy'
-              ? 'badge-success'
-              : problem.difficulty === 'Medium'
-                ? 'badge-warning'
-                : 'badge-error'
-          }`}
-        >
-          {problem.difficulty}
+        <span className={`text-sm font-medium ${difficultyClass(problem.difficulty)}`}>
+          {capitalize(problem.difficulty)}
         </span>
       </td>
 
       <td>
-        <span className="badge badge-outline">
-          {problem.tags}
+        <span className="rounded-full bg-base-300/70 px-2 py-0.5 text-xs text-base-content/70">
+          {problem.tags.join(', ')}
         </span>
       </td>
 
       <td>
         <div className="flex space-x-2">
-          {/* <NavLink
+          <NavLink
             to={`/admin/upload/${problem._id}`}
-            className="btn btn-sm btn-error"
+            className="btn btn-xs btn-ghost text-primary hover:bg-primary/10"
           >
             Upload
-          </NavLink> */}
-          <NavLink
-  to={`/admin/upload/${problem._id}`}
-  className="btn btn-sm btn-error"
->
-  Upload
-</NavLink>
-        </div>
-      </td>
-
-      <td>
-        <div className="flex space-x-2">
+          </NavLink>
           <button
             onClick={() => handleDelete(problem._id)}
-            className="btn btn-sm btn-error"
+            className="btn btn-xs btn-ghost text-error hover:bg-error/10"
           >
             Delete
           </button>

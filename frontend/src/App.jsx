@@ -1,6 +1,6 @@
 
 import { Routes, Route, Navigate } from "react-router";
-import Homepage from './pages/HomePage';
+import Homepage from './pages/Homepage';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import { checkAuth } from './authSlice';
@@ -13,6 +13,7 @@ import AdminDelete from "./components/AdminDelete";
 import AdminVideo from "./components/AdminVideo";
 import AdminUpload from "./components/AdminUpload";
 import AdminUpdate from "./components/AdminUpdate";
+import AdminLayout from "./components/AdminLayout";
 
 
 
@@ -26,17 +27,13 @@ function App() {
 
   if(loading){
     return(
-      <div className="min-h-screen flex items-center justify-center">
-      <span className='loading loading-spinner loading-lg'></span>
+      <div className="min-h-screen flex items-center justify-center bg-base-200">
+      <span className='loading loading-spinner loading-md text-primary'></span>
       </div>
     )
   }
-  console.log({
-    isAuthenticated,
-    user,
-    role: user?.role,
-    loading
-});
+  const isAdmin = isAuthenticated && user?.role === "admin";
+  const admin = (page) => (isAdmin ? <AdminLayout>{page}</AdminLayout> : <Navigate to="/" replace />);
 
 return(
 <Routes>
@@ -67,28 +64,26 @@ return(
         }
     />
 
-    <Route path="/admin" element={ isAuthenticated && user?.role === "admin"
-        ? <Admin /> : <Navigate to="/" replace />}
-    />
+    <Route path="/admin" element={admin(<Admin />)} />
 
-    <Route path="/admin/create" element={isAuthenticated && user?.role === "admin" ? <AdminPanel /> : <Navigate to="/" replace />}>
+    <Route path="/admin/create" element={admin(<AdminPanel />)}>
     </Route>
 
-    <Route path="/admin/delete" element={isAuthenticated && user?.role === "admin" ? <AdminDelete /> : <Navigate to="/" replace />}>
+    <Route path="/admin/delete" element={admin(<AdminDelete />)}>
     </Route>
 
-    <Route path="/admin/video" element={isAuthenticated && user?.role === "admin" ? <AdminVideo /> : <Navigate to="/" replace />}>
+    <Route path="/admin/video" element={admin(<AdminVideo />)}>
     </Route>
 
-    <Route path="/admin/upload/:problemId" element={isAuthenticated && user?.role === "admin" ? <AdminUpload /> : <Navigate to="/" replace />}>
+    <Route path="/admin/upload/:problemId" element={admin(<AdminUpload />)}>
     </Route>
 
-    <Route path="/admin/update" element={isAuthenticated && user?.role === "admin" ? <AdminUpdate /> : <Navigate to="/" replace />}>
+    <Route path="/admin/update" element={admin(<AdminUpdate />)}>
     </Route>
     
-    <Route path="/admin/update/:id" element={<AdminUpdate />}/>
+    <Route path="/admin/update/:id" element={admin(<AdminUpdate />)}/>
 
-    <Route path="/problem/:problemId" element={<ProblemPage/>}>
+    <Route path="/problem/:problemId" element={isAuthenticated ? <ProblemPage/> : <Navigate to="/login" replace />}>
     </Route>
 
 

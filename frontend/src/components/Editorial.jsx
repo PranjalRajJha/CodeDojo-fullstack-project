@@ -1,9 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Pause, Play, Video } from 'lucide-react';
+import { youtubeEmbedUrl } from '../utils/youtube';
 
 
 
-const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
+const Editorial = ({ secureUrl, thumbnailUrl, duration, videoSource, youtubeId }) => {
 
 
   const videoRef = useRef(null);
@@ -43,9 +44,35 @@ const Editorial = ({ secureUrl, thumbnailUrl, duration }) => {
     }
   }, []);
 
+  // YouTube link: same frame and size as the uploaded-video player
+  if (videoSource === 'youtube' && youtubeId) {
+    return (
+      <div className="not-prose relative w-full max-w-2xl mx-auto rounded-xl overflow-hidden shadow-lg bg-black">
+        <iframe
+          src={youtubeEmbedUrl(youtubeId)}
+          title="Video solution"
+          className="block w-full aspect-video"
+          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+
+  // No video added for this problem yet
+  if (!secureUrl) {
+    return (
+      <div className="not-prose w-full max-w-2xl mx-auto rounded-xl border border-base-300 bg-base-200 aspect-video flex flex-col items-center justify-center gap-2 text-base-content/60">
+        <Video size={32} />
+        <p className="text-sm">No video solution yet</p>
+      </div>
+    );
+  }
+
   return (
     <div 
-      className="relative w-full max-w-2xl mx-auto rounded-xl overflow-hidden shadow-lg"
+      className="not-prose relative w-full max-w-2xl mx-auto rounded-xl overflow-hidden shadow-lg"
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
     >

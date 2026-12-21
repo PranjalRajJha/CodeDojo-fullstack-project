@@ -193,7 +193,8 @@ const runCode = async(req,res)=>{
       
    }
    catch(err){
-     res.status(500).send("Internal Server Error "+ err);
+     console.error("RUN CODE ERROR:", err.message);
+     res.status(500).json({ error: err.message });
    }
 }
 

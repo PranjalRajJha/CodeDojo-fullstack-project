@@ -4,17 +4,47 @@ import { useForm } from 'react-hook-form';
 import axios from 'axios';
 import axiosClient from '../utils/axiosClient'
 import BackButton from '../components/BackButton';
+import { extractYoutubeId, youtubeEmbedUrl } from '../utils/youtube';
 
 function AdminUpload(){
     
 const { problemId } = useParams();
 
-
-console.log("PROBLEM ID:", problemId);
     
     const [uploading, setUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [uploadedVideo, setUploadedVideo] = useState(null);
+
+    // 'youtube' = paste a YouTube link, 'file' = upload a recording to Cloudinary
+    const [mode, setMode] = useState('youtube');
+    const [youtubeUrl, setYoutubeUrl] = useState('');
+    const [savingLink, setSavingLink] = useState(false);
+    const [linkError, setLinkError] = useState('');
+    const [savedLink, setSavedLink] = useState(null);
+    const previewId = extractYoutubeId(youtubeUrl);
+
+    const saveYoutubeLink = async (e) => {
+        e.preventDefault();
+        setLinkError('');
+        setSavedLink(null);
+        if (!previewId) {
+            setLinkError('Please enter a valid YouTube video link');
+            return;
+        }
+        setSavingLink(true);
+        try {
+            const { data } = await axiosClient.post('/video/youtube', {
+                problemId,
+                url: youtubeUrl,
+            });
+            setSavedLink(data.videoSolution);
+            setYoutubeUrl('');
+        } catch (err) {
+            setLinkError(err.response?.data?.error || 'Failed to save the link. Please try again.');
+        } finally {
+            setSavingLink(false);
+        }
+    };
     
       const {
         register,
@@ -123,11 +153,95 @@ console.log("PROBLEM ID:", problemId);
       };
     
       return (
-        <div className="max-w-md mx-auto p-6">
-          <div className="card bg-base-100 shadow-xl">
+        <div className="max-w-xl mx-auto p-6">
+          <div className="card bg-base-100 border border-base-300">
             <div className="card-body">
-              <h2 className="card-title">Upload Video</h2>
-              
+              <h2 className="card-title">Add Video Solution</h2>
+
+              {/* Source switch */}
+              <div role="tablist" className="tabs tabs-box w-full">
+                <button
+                  type="button"
+                  role="tab"
+                  className={`tab flex-1 ${mode === 'youtube' ? 'tab-active' : ''}`}
+                  onClick={() => setMode('youtube')}
+                  disabled={uploading || savingLink}
+                >
+                  YouTube link
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  className={`tab flex-1 ${mode === 'file' ? 'tab-active' : ''}`}
+                  onClick={() => setMode('file')}
+                  disabled={uploading || savingLink}
+                >
+                  Upload file
+                </button>
+              </div>
+
+              {mode === 'youtube' && (
+                <form onSubmit={saveYoutubeLink} className="space-y-4">
+                  <div className="form-control w-full">
+                    <label className="label">
+                      <span className="label-text">YouTube video link</span>
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://www.youtube.com/watch?v=..."
+                      value={youtubeUrl}
+                      onChange={(e) => { setYoutubeUrl(e.target.value); setLinkError(''); }}
+                      className={`input input-bordered w-full ${youtubeUrl && !previewId ? 'input-error' : ''}`}
+                      disabled={savingLink}
+                    />
+                    <label className="label">
+                      <span className={`label-text-alt ${youtubeUrl && !previewId ? 'text-error' : ''}`}>
+                        {youtubeUrl && !previewId
+                          ? 'Not a valid YouTube video link'
+                          : 'The video must be Public or Unlisted, with embedding allowed.'}
+                      </span>
+                    </label>
+                  </div>
+
+                  {/* Preview */}
+                  {previewId && (
+                    <div className="w-full aspect-video rounded-lg overflow-hidden bg-black">
+                      <iframe
+                        src={youtubeEmbedUrl(previewId)}
+                        title="YouTube video preview"
+                        className="w-full h-full"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    </div>
+                  )}
+
+                  {linkError && (
+                    <div className="alert alert-error">
+                      <span>{linkError}</span>
+                    </div>
+                  )}
+
+                  {savedLink && (
+                    <div className="alert alert-success">
+                      <div>
+                        <h3 className="font-bold">Video solution saved!</h3>
+                        {savedLink.title && <p className="text-sm">{savedLink.title}</p>}
+                        <p className="text-sm">It now appears in this problem's Editorial tab.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="card-actions justify-end">
+                    <button type="submit" disabled={savingLink || !previewId} className="btn btn-primary">
+                      {savingLink ? 'Saving...' : 'Save YouTube Link'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {mode === 'file' && (
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
                 {/* File Input */}
                 <div className="form-control w-full">
@@ -218,7 +332,8 @@ console.log("PROBLEM ID:", problemId);
                   </button>
                 </div>
               </form>
-            
+              )}
+
             </div>
           </div>
                         <BackButton to="/admin" />

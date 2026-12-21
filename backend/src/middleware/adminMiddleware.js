@@ -4,8 +4,6 @@ const redisClient = require("../config/redis");
 
 const adminMiddleware = async (req, res, next) => {
     try {
-        console.log("ADMIN COOKIES:", req.cookies);
-
         const { token } = req.cookies;
 
         if (!token) {
@@ -20,14 +18,14 @@ const adminMiddleware = async (req, res, next) => {
         }
 
         const result = await User.findById(_id);
-        if(result.role !== "admin"){
-            return res.status(403).send("Admin access required");
-        }
         if(!result){
             throw new Error("user doesnot exists");
         }
+        if(result.role !== "admin"){
+            return res.status(403).send("Admin access required");
+        }
         //check redis blocklist
-        const isBlocked = await redisClient.exists(`token:${token}`);
+        const isBlocked = redisClient.isReady ? await redisClient.exists(`token:${token}`) : 0;
         if(isBlocked){
             throw new Error("access to this token denied");
         }
@@ -35,7 +33,7 @@ const adminMiddleware = async (req, res, next) => {
         next();
     }catch (err) {
     console.error(err);
-    res.status(500).send(err.message);
+    res.status(401).send(err.message);
     }
 }
 
