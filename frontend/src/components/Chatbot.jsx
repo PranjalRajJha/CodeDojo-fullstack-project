@@ -3,6 +3,21 @@ import { useForm } from "react-hook-form";
 import axiosClient from "../utils/axiosClient";
 import { Send } from 'lucide-react';
 
+// Light formatting for model replies: **bold**, `code`, and $math$ (shown as plain mono text)
+function formatReply(text) {
+    const cleaned = text
+        .replace(/\\log/g, 'log')
+        .replace(/\\times/g, '×')
+        .replace(/\\le(q)?/g, '≤')
+        .replace(/\\ge(q)?/g, '≥');
+    return cleaned.split(/(\*\*[^*]+\*\*|`[^`]+`|\$[^$\n]+\$)/g).map((part, i) => {
+        if (/^\*\*[^*]+\*\*$/.test(part)) return <strong key={i}>{formatReply(part.slice(2, -2))}</strong>;
+        if (/^`[^`]+`$/.test(part) || /^\$[^$]+\$/.test(part))
+            return <code key={i} className="font-mono text-[0.85em] bg-base-300/70 rounded px-1 py-0.5">{part.slice(1, -1)}</code>;
+        return part;
+    });
+}
+
 function Chatbot({problem}) {
     const [messages, setMessages] = useState([
         {
@@ -63,7 +78,9 @@ function Chatbot({problem}) {
                         className={`chat ${msg.role === "user" ? "chat-end" : "chat-start"}`}
                     >
                         <div className={`chat-bubble text-sm whitespace-pre-wrap ${msg.role === 'user' ? 'bg-primary/15 text-base-content' : 'bg-base-200 text-base-content'}`}>
-                            {(msg.parts || []).map((part, i) => ( <span key={i}>{part.text}</span>))}
+                            {(msg.parts || []).map((part, i) => (
+                                <span key={i}>{msg.role === 'user' ? part.text : formatReply(part.text || '')}</span>
+                            ))}
                         </div>
                     </div>
                 ))}
