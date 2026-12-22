@@ -122,8 +122,12 @@ const fetchProblemById = async (req, res) => {
             return res.status(400).send("send Id");
         }
 
+        // hidden test cases go to admins only (the Update page edits them)
+        const fields = "_id title description difficulty tags visibleTestCases starterCode referenceSolution constraints";
+        const isAdmin = req.result?.role === "admin";
+
         const dsaProblem = await Problem.findById(id)
-            .select("_id title description difficulty tags visibleTestCases hiddenTestCases starterCode referenceSolution constraints");
+            .select(isAdmin ? fields + " hiddenTestCases" : fields);
 
         if (!dsaProblem) {
             return res.status(404).send("No such problems exist");
