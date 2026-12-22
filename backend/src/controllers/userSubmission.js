@@ -73,11 +73,11 @@ const submitCode = async (req,res)=>{
            memory = Math.max(memory,test.memory);
         }else{
           if(test.status_id==4){
-            status = 'error'
+            status = 'wrong'
             errorMessage = test.stderr
           }
           else{
-            status = 'wrong'
+            status = 'error'
             errorMessage = test.stderr
           }
         }

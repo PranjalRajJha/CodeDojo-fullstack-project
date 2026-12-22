@@ -29,7 +29,7 @@ const submitCodeRateLimiter = async (req, res, next) => {
             await redisClient.expire(minuteLimitKey, 60);
         }
 
-        if (count > 11) {
+        if (count > 10) {
             // Remove cooldown so the user doesn't lose 10 seconds
             // when they were already blocked by the minute limit.
             await redisClient.del(cooldownKey);
