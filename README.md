@@ -2,7 +2,7 @@
 
 # 🥋 CodeDojo
 
-**A full-stack coding practice platform: solve problems, run your code against real test cases, watch video solutions and get hints from an AI assistant.**
+**A full-stack coding practice platform just like leetcode: solve problems, run your code against real test cases, watch video solutions and get hints from an AI assistant.**
 
 ### [🚀 Live demo → codedojo-liart.vercel.app](https://codedojo-liart.vercel.app)
 
