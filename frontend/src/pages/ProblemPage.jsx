@@ -23,6 +23,26 @@ const ProblemPage = () => {
   const editorRef = useRef(null);
   let {problemId}  = useParams();
 
+  // Solutions stay hidden until the user confirms, once per problem per visit
+  const [revealedProblemId, setRevealedProblemId] = useState(null);
+  const solutionDialogRef = useRef(null);
+
+  const openLeftTab = (key) => {
+    const needsConfirm =
+      key === 'solutions' &&
+      revealedProblemId !== problemId &&
+      problem?.referenceSolution?.length > 0;
+
+    if (needsConfirm) solutionDialogRef.current?.showModal();
+    else setActiveLeftTab(key);
+  };
+
+  const revealSolutions = () => {
+    setRevealedProblemId(problemId);
+    setActiveLeftTab('solutions');
+    solutionDialogRef.current?.close();
+  };
+
 
 
   // Fetch problem data
@@ -216,7 +236,7 @@ useEffect(() => {
         <section className="w-1/2 min-w-0 flex flex-col rounded-box border border-base-300 bg-base-100 overflow-hidden">
           <div className="flex items-center gap-1 px-2 h-11 border-b border-base-300 overflow-x-auto">
             {leftTabs.map(([key, label, icon]) => (
-              <TabButton key={key} active={activeLeftTab === key} onClick={() => setActiveLeftTab(key)} icon={icon}>
+              <TabButton key={key} active={activeLeftTab === key} onClick={() => openLeftTab(key)} icon={icon}>
                 {label}
               </TabButton>
             ))}
@@ -273,7 +293,7 @@ useEffect(() => {
                   </div>
                 )}
 
-                {activeLeftTab === 'solutions' && (
+                {activeLeftTab === 'solutions' && (revealedProblemId === problemId || !problem.referenceSolution?.length) && (
                   <div>
                     <h2 className="text-base font-semibold mb-4">Reference solutions</h2>
                     <div className="space-y-4">
@@ -457,6 +477,23 @@ useEffect(() => {
           </div>
         </section>
       </div>
+
+      {/* Asked before showing the solutions; Esc or a click outside cancels */}
+      <dialog ref={solutionDialogRef} className="modal" aria-labelledby="solution-dialog-title">
+        <div className="modal-box max-w-sm border border-base-300 bg-base-100">
+          <h3 id="solution-dialog-title" className="text-lg font-semibold">View the solution?</h3>
+          <p className="mt-2 text-sm text-base-content/60">
+            This shows the full code. Trying it yourself first is the best practice, and the AI Assistant can give you a hint.
+          </p>
+          <div className="modal-action">
+            <button type="button" className="btn btn-sm btn-ghost" onClick={revealSolutions}>View solution</button>
+            <button type="button" className="btn btn-sm btn-primary" autoFocus onClick={() => solutionDialogRef.current?.close()}>Keep trying</button>
+          </div>
+        </div>
+        <form method="dialog" className="modal-backdrop">
+          <button tabIndex={-1}>close</button>
+        </form>
+      </dialog>
     </div>
   );
 };
