@@ -59,7 +59,8 @@ const authSlice = createSlice({
   initialState: {
     user: null,
     isAuthenticated: false,
-    loading: true,
+    loading: false,
+    authChecked: false, // true once the first checkAuth has finished
     error: null
   },
   reducers: {
@@ -106,11 +107,13 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(checkAuth.fulfilled, (state, action) => {
+        state.authChecked = true;
         state.loading = false;
         state.isAuthenticated = !!action.payload;
         state.user = action.payload;
       })
       .addCase(checkAuth.rejected, (state, action) => {
+        state.authChecked = true;
         state.loading = false;
         state.error = action.payload || 'Something went wrong';
         state.isAuthenticated = false;

@@ -8,16 +8,23 @@ import { registerUser } from '../authSlice';
 import AuthLayout from '../components/AuthLayout';
 
 const signupSchema = z.object({
-  firstName: z.string().min(3, "Minimum character should be 3"),
+  firstName: z.string().min(3, "Minimum character should be 3").max(20, "Maximum character should be 20"),
   emailId: z.string().email("Invalid Email"),
-  password: z.string().min(8, "Password is too weak")
+  // same rules as backend/src/utils/validate.js
+  password: z.string()
+    .min(8, "Use at least 8 characters")
+    .regex(/[a-z]/, "Add a lowercase letter")
+    .regex(/[A-Z]/, "Add an uppercase letter")
+    .regex(/[0-9]/, "Add a number")
+    .regex(/[-#!$@£%^&*()_+|~=`{}[\]:";'<>?,./\\ ]/, "Add a symbol, like @ or #")
 });
 
 function Signup() {
   const [showPassword, setShowPassword] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { isAuthenticated, loading } = useSelector((state) => state.auth); // Removed error as it wasn't used
+  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
 
   const {
     register,
@@ -32,6 +39,7 @@ function Signup() {
   }, [isAuthenticated, navigate]);
 
   const onSubmit = (data) => {
+    setSubmitted(true);
     dispatch(registerUser(data));
   };
 
@@ -41,6 +49,11 @@ function Signup() {
       subtitle="Start solving problems in under a minute."
       footer={<>Already have an account?{' '}<NavLink to="/login" className="text-primary hover:underline">Log in</NavLink></>}
     >
+          {submitted && !loading && error && (
+            <div role="alert" className="mb-4 rounded-md border border-error/30 bg-error/10 px-3 py-2 text-sm text-error">
+              {String(error).replace(/^error (occured|is):\s*/i, '')}
+            </div>
+          )}
           <form onSubmit={handleSubmit(onSubmit)}>
             {/* First Name Field */}
             <div>
@@ -104,8 +117,12 @@ function Signup() {
                   )}
                 </button>
               </div>
-              {errors.password && (
+              {errors.password ? (
                 <span className="block text-error text-xs mt-1.5">{errors.password.message}</span>
+              ) : (
+                <span className="block text-base-content/50 text-xs mt-1.5">
+                  At least 8 characters, with uppercase, lowercase, a number and a symbol.
+                </span>
               )}
             </div>
 

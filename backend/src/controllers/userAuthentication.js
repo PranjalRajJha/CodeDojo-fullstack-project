@@ -30,8 +30,11 @@ const register = async (req,res) => {
             message:"User Logged in successfully"
         });
     }catch(err){
-        res.status(400).send("error is:"+err.message);
         console.log("error iss:"+err.message);
+        if(err.code === 11000){ // unique emailId
+            return res.status(409).send("An account with this email already exists. Please log in.");
+        }
+        res.status(400).send("error is:"+err.message);
     }
 }
 

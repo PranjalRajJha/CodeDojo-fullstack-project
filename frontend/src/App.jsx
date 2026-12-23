@@ -18,14 +18,16 @@ import AdminLayout from "./components/AdminLayout";
 
 
 function App() {
-  const {isAuthenticated , user ,loading} = useSelector((state)=>state.auth);
+  const {isAuthenticated , user , authChecked} = useSelector((state)=>state.auth);
   const dispatch = useDispatch();
 
   useEffect(()=>{
     dispatch(checkAuth());
   },[dispatch])
 
-  if(loading){
+  // Only for the first session check. Showing this during login/signup would
+  // unmount the form, wiping what was typed and hiding the error.
+  if(!authChecked){
     return(
       <div className="min-h-screen flex items-center justify-center bg-base-200">
       <span className='loading loading-spinner loading-md text-primary'></span>
